@@ -1,0 +1,17 @@
+# render.yaml — Blueprint do Render
+# "New -> Blueprint" no dashboard do Render, aponta para este repo, e o boss
+# já está à tua espera do outro lado do WebSocket.
+
+services:
+  - type: web
+    name: megalomech-protocolo-sucata
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 18.20.0
+      - key: PORT
+        value: 2567
+    healthCheckPath: /

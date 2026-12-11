@@ -1,0 +1,10 @@
+# node
+node_modules/
+npm-debug.log*
+
+# saves locais (em produção isto passa a ser Redis/Postgres, não ficheiros soltos)
+.saves/
+
+# ambiente
+.env
+.DS_Store
