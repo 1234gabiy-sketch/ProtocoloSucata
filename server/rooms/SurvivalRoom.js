@@ -25,6 +25,7 @@ class SurvivalRoom extends Room {
     this.state.mapId = options.mapId || "setor_industrial_01";
     this.state.waveIndex = 0;
     this.state.bossActive = false;
+    this.state.pvpMode = !!options.pvpMode;
 
     if (options.maxPlayers) this.maxClients = options.maxPlayers;
     this.setPrivate(!!options.isPrivate);
@@ -133,16 +134,33 @@ class SurvivalRoom extends Room {
     // O servidor recalcula dano a partir do catálogo (GameState.WEAPON_CATALOG),
     // nunca confia no valor que o cliente envia. Isto é o que torna "zero
     // pay-to-win" uma garantia técnica e não só uma promessa de marketing.
-    const target = this.state.enemies.get(payload.targetId);
-    if (!target) return;
-
     const { WEAPON_CATALOG } = require("../../schemas/GameState");
     const arma = WEAPON_CATALOG[player.loadout.weaponId];
     if (!arma) return;
 
-    target.hp -= arma.dano;
-    if (target.hp <= 0) {
-      this.state.enemies.delete(payload.targetId);
+    // Alvo é um inimigo (drone/elite/boss) — sempre válido.
+    const target = this.state.enemies.get(payload.targetId);
+    if (target) {
+      target.hp -= arma.dano;
+      if (target.hp <= 0) {
+        this.state.enemies.delete(payload.targetId);
+      }
+      return;
+    }
+
+    // Alvo é outro jogador — só é válido se a sala estiver em Modo PvP.
+    if (!this.state.pvpMode) return;
+    if (payload.targetId === player.sessionId) return; // não dá para te atingires a ti próprio
+
+    const targetPlayer = this.state.players.get(payload.targetId);
+    if (!targetPlayer) return;
+
+    targetPlayer.hp = Math.max(0, targetPlayer.hp - arma.dano);
+    if (targetPlayer.hp === 0) {
+      // "Abatido" em PvP: reaparece com vida cheia na posição inicial.
+      targetPlayer.hp = 100;
+      targetPlayer.x = 100;
+      targetPlayer.y = 128;
     }
   }
 
