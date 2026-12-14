@@ -58,6 +58,7 @@ type({ map: Enemy })(GameState.prototype, "enemies");
 type("string")(GameState.prototype, "mapId");
 type("number")(GameState.prototype, "waveIndex");
 type("boolean")(GameState.prototype, "bossActive");
+type("boolean")(GameState.prototype, "pvpMode");
 
 // ---- Forma do Save/Load (persistência da sala em disco/DB) ----
 // Exemplo de payload gravado quando a sala fica vazia:
