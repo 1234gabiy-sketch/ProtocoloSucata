@@ -4,6 +4,7 @@
 // Troll mode: o boss já está à espreita no SurvivalRoom. Boa sorte.
 
 const http = require("http");
+const path = require("path");
 const express = require("express");
 const { Server, matchMaker } = require("colyseus");
 const { WebSocketTransport } = require("@colyseus/ws-transport") || {};
@@ -14,8 +15,12 @@ const PORT = process.env.PORT || 2567;
 const app = express();
 app.use(express.json());
 
+// Serve o cliente (Phaser) como ficheiros estáticos — é isto que faz
+// "/" mostrar o jogo em vez de só texto.
+app.use(express.static(path.join(__dirname, "..", "client")));
+
 // Healthcheck simples (o Render gosta de bater à porta de vez em quando)
-app.get("/", (req, res) => {
+app.get("/healthz", (req, res) => {
   res.send("MEGALOMECH: Protocolo Sucata — servidor de pé, robôs prontos.");
 });
 
@@ -33,12 +38,13 @@ gameServer.define("survival", SurvivalRoom);
 
 // 1. Criar Sala
 app.post("/rooms/create", async (req, res) => {
-  const { name, maxPlayers, isPrivate, loadSaveId, displayName } = req.body;
+  const { name, maxPlayers, isPrivate, pvpMode, loadSaveId, displayName } = req.body;
   try {
     const room = await matchMaker.createRoom("survival", {
       name,
       maxPlayers,
       isPrivate,
+      pvpMode,
       loadSaveId,
     });
     res.json({ roomId: room.roomId, code: room.roomId });
